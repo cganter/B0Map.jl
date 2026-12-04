@@ -16,7 +16,7 @@ makedocs(;
         "Quick Start" => Any[
             "Set up parameters" => "man/fittools.md",
             "Local fit" => "man/localfit.md",
-            "Regularized fit" => "man/phaser.md",
+            "PHASER" => "man/phaser.md",
             "Get results" => "man/results.md",
         ],
         "Signal models" => Any[

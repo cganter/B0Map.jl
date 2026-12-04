@@ -7,6 +7,7 @@ CurrentModule = B0Map
 
 !!! note
     Estimators, calculated by [`local_fit!`](@ref local_fit!) 
+    and [`B0map!`](@ref)
     are stored in the supplied structure of type [`FitPar`](@ref FitPar).
 
 ## Derived quantities

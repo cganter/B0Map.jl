@@ -58,6 +58,54 @@ function phase_map(::BSmooth, ::AbstractVector) end
     B0map!(fitpar::FitPar, fitopt::FitOpt)
 
 Calculate regularized phase map.
+
+## Arguments
+- `fitpar::FitPar`: see type [`FitPar`](@ref) and constructor [`fitPar`](@ref)
+- `fitopt::FitOpt`: see type [`FitOpt`](@ref) and constructor [`fitOpt`](@ref) (see example below)
+## Return values
+Upon completion `fitpar.ϕ` contains the phase map:
+- If `fitopt.local_fit == true` (default): The PHASER-guided local estimate (see article).
+- If `fitopt.local_fit == false`: The smooth PHASER phase estimate.
+
+The R2* map `fitpar.R2s` is only determined for the default setting `fitopt.local_fit == true`,
+which is also the precondition to calculate the fat fraction map 
+with [`fat_fraction_map`](@ref).
+
+In addition, the routine returns a named tuple with the following fields:
+- `R`: Region of interest
+- `S`: Mask, which is used to calculate PHASER (cf. article)
+- `Sj`: Corresponding mask for derivatives (cf. article)
+- `Φ`: The maximum likelihood (ML) estimate of the phase.
+- `R2s`: The ML estimate of R2*
+- `ϕ_loc`: result of final local phase (same as `fitpar.ϕ`)
+- `R2s_loc`: result of final local relaxation rate R2* (same as `fitpar.R2s`)
+- `bs`: Specification of smooth subspace
+- `PH`: The named tuple returned by [`phaser!`](@ref)
+- `to`: Information about the computation time
+## Example
+```julia
+using B0Map
+
+# set up data and gradient model
+fitpar = ...
+
+# generate FitOpt instance with default options
+fitopt = B0Map.fitOpt()
+
+# The most relevant PHASER-specific parameters
+fitopt.K = [5, 5, 5]        # 3D Fourier kernel (no default, mandatory)
+fitopt.redundancy = 42      # subsampling (default: Inf == no subsampling)
+fitopt.os_fac = [1.2]       # oversampling (default: [1.1] == 10 percent)
+fitopt.R2s_rng = [0, 2]     # search range of relaxation rate [1/ms] (default: [0, 1])
+fitopt.local_fit = true     # perform final local fit (default: true)
+
+# call PHASER
+bm = B0Map.B0Map!(fitpar, fitopt)
+
+# extract results from fitpar 
+# (mainly - additional information is contained in bm)
+...
+```
 """
 function B0map!(fitpar::FitPar, fitopt::FitOpt)
     # timing will always be monitored
